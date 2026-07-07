@@ -46,6 +46,15 @@ export function upsertContact(channel: string, channelUserId: string, name?: str
   return db.prepare("SELECT * FROM contacts WHERE id = ?").get(id) as Contact;
 }
 
+export function findContactByChannel(
+  channel: string,
+  channelUserId: string,
+): Contact | undefined {
+  return db
+    .prepare("SELECT * FROM contacts WHERE channel = ? AND channel_user_id = ?")
+    .get(channel, channelUserId) as Contact | undefined;
+}
+
 export function getContact(id: string): Contact | undefined {
   return db.prepare("SELECT * FROM contacts WHERE id = ?").get(id) as Contact | undefined;
 }

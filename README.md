@@ -51,8 +51,9 @@ answers messages end-to-end.
 - **`src/agent/`** — the agent brain. `engine.ts` runs a manual tool-use loop
   against the Claude Messages API (adaptive thinking); `tools.ts` is the action
   surface; `prompt.ts` builds the system prompt from your persona + live contact.
-- **`src/channels/`** — a `ChannelAdapter` interface with a real Telegram
-  connector and a registry. New platforms = one small adapter.
+- **`src/channels/`** — a `ChannelAdapter` interface with real Telegram and
+  Instagram (Meta Graph API) connectors and a registry. New platforms = one
+  small adapter.
 - **`src/services/conversation.ts`** — the core pipeline: normalize → persist →
   run agent → deliver → (or stay silent during human handoff).
 - **`src/server/`** — Express: `/webhooks/*` (inbound) and `/api/*` (dashboard).
@@ -84,7 +85,36 @@ panel, then see the contact appear under **Contacts**.
 2. Expose your server publicly (e.g. `ngrok http 3000`) and set `PUBLIC_URL`.
 3. Restart — FlowMind registers the webhook automatically. Message your bot.
 
-### Connect Instagram / WhatsApp / Messenger / SMS
+### Connect Instagram DMs (official Meta Graph API)
+
+FlowMind speaks to Instagram directly — webhook handshake, HMAC-verified
+deliveries, profile enrichment, and outbound sends (long replies are chunked to
+Instagram's 1000-char limit automatically).
+
+1. **Meta app** — create an app of type *Business* at
+   [developers.facebook.com](https://developers.facebook.com) and add the
+   **Instagram** product.
+2. **Connect the account** — link a *professional* (business/creator) Instagram
+   account and generate an access token with `instagram_business_basic` and
+   `instagram_business_manage_messages`. Put it in `IG_ACCESS_TOKEN`.
+3. **App secret** — copy *App settings → Basic → App secret* into
+   `META_APP_SECRET`. Deliveries whose `X-Hub-Signature-256` doesn't match are
+   rejected with 401.
+4. **Webhook** — in the app's Instagram webhook config, subscribe to the
+   **`messages`** field with:
+   - Callback URL: `PUBLIC_URL/webhooks/instagram`
+   - Verify token: any string you invent — same value in `IG_VERIFY_TOKEN`
+5. Restart FlowMind, click **Verify and save** in the Meta dashboard (FlowMind
+   answers the `hub.challenge` handshake), and DM your Instagram account.
+
+Notes: Instagram enforces a **24-hour messaging window** — the bot can reply to
+people who messaged it within the last 24h (this also constrains Broadcasts).
+In Meta *Development mode*, only app-role users (testers/admins) can DM the bot;
+switch the app to *Live* after review for the public. If you use the
+Facebook-Login-for-Business path instead, set
+`IG_GRAPH_BASE=https://graph.facebook.com/v23.0` and use your Page token.
+
+### Connect WhatsApp / Messenger / SMS
 
 Relay normalized messages to the generic ingest endpoint and forward the reply:
 
@@ -127,7 +157,7 @@ npm run typecheck
 ## Roadmap (production hardening)
 
 - Swap keyword KB search for embeddings/vector retrieval (RAG).
-- Official Instagram/WhatsApp/Messenger Graph API adapters + signature verification.
+- Official WhatsApp/Messenger Graph API adapters (Instagram is done ✅).
 - Multi-tenant workspaces, auth, and role-based dashboard access.
 - Streaming replies and typing indicators.
 - Scheduled/drip broadcasts and A/B testing of personas.

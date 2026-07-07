@@ -2,6 +2,12 @@ import { Router } from "express";
 import { config } from "../config.js";
 import { handleInbound } from "../services/conversation.js";
 import { getAdapter } from "../channels/registry.js";
+import {
+  verifyMetaSignature,
+  parseInstagramWebhook,
+  fetchInstagramProfile,
+} from "../channels/instagram.js";
+import * as repo from "../db/repo.js";
 
 export const webhooks = Router();
 
@@ -25,6 +31,51 @@ webhooks.post("/telegram", async (req, res) => {
     }
   } catch (err) {
     console.error("[telegram webhook] error:", err);
+  }
+});
+
+/**
+ * Instagram webhook verification handshake. Meta sends a GET with
+ * hub.mode=subscribe and your verify token; echo hub.challenge to confirm.
+ */
+webhooks.get("/instagram", (req, res) => {
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
+  if (mode === "subscribe" && config.igVerifyToken && token === config.igVerifyToken) {
+    return res.status(200).send(String(challenge ?? ""));
+  }
+  return res.sendStatus(403);
+});
+
+/**
+ * Instagram webhook deliveries. Every POST is HMAC-verified against the Meta
+ * app secret (X-Hub-Signature-256 over the raw body) before processing.
+ */
+webhooks.post("/instagram", async (req, res) => {
+  const rawBody = (req as any).rawBody as Buffer | undefined;
+  if (!verifyMetaSignature(rawBody, req.header("x-hub-signature-256"), config.metaAppSecret)) {
+    return res.sendStatus(401);
+  }
+  res.sendStatus(200); // ack within Meta's timeout; process async
+
+  try {
+    const inbound = parseInstagramWebhook(req.body);
+    for (const msg of inbound) {
+      // Enrich brand-new contacts with their IG profile name (best-effort).
+      const known = repo.findContactByChannel("instagram", msg.channelUserId);
+      if (!known || !known.name) {
+        const profile = await fetchInstagramProfile(msg.channelUserId);
+        msg.name = profile.name || profile.username || msg.name;
+      }
+
+      const result = await handleInbound(msg);
+      if (!result.handledByHuman && result.reply) {
+        await getAdapter("instagram")?.send(msg.channelUserId, result.reply);
+      }
+    }
+  } catch (err) {
+    console.error("[instagram webhook] error:", err);
   }
 });
 

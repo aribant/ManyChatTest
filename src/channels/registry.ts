@@ -1,5 +1,6 @@
 import type { ChannelAdapter } from "./types.js";
 import { telegramAdapter } from "./telegram.js";
+import { instagramAdapter } from "./instagram.js";
 
 const adapters = new Map<string, ChannelAdapter>();
 
@@ -12,3 +13,4 @@ export function getAdapter(name: string): ChannelAdapter | undefined {
 }
 
 registerAdapter(telegramAdapter);
+registerAdapter(instagramAdapter);
