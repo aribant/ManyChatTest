@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlowMind — Agentic Social Automation</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">🧠 FlowMind</div>
+      <nav id="tabs">
+        <button data-tab="playground" class="active">Playground</button>
+        <button data-tab="inbox">Inbox</button>
+        <button data-tab="contacts">Contacts</button>
+        <button data-tab="kb">Knowledge</button>
+        <button data-tab="agent">Agent</button>
+        <button data-tab="broadcast">Broadcast</button>
+      </nav>
+      <div id="stats" class="stats"></div>
+    </header>
+
+    <main>
+      <!-- Playground -->
+      <section id="playground" class="tab active">
+        <h1>Playground</h1>
+        <p class="muted">Chat with your agent exactly as a visitor would. Watch the actions it takes on the right.</p>
+        <div class="split">
+          <div class="chat card">
+            <div id="pg-messages" class="messages"></div>
+            <form id="pg-form" class="composer">
+              <input id="pg-input" placeholder="Type a message…" autocomplete="off" />
+              <button>Send</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Agent actions</h3>
+            <ul id="pg-events" class="events"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inbox -->
+      <section id="inbox" class="tab">
+        <h1>Inbox</h1>
+        <div class="split">
+          <div class="card list"><ul id="conv-list"></ul></div>
+          <div class="card">
+            <div id="conv-header"></div>
+            <div id="conv-messages" class="messages"></div>
+            <form id="conv-form" class="composer" style="display:none">
+              <input id="conv-input" placeholder="Reply as a human…" autocomplete="off" />
+              <button>Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contacts -->
+      <section id="contacts" class="tab">
+        <h1>Contacts (auto-built CRM)</h1>
+        <div id="contact-list" class="card"></div>
+      </section>
+
+      <!-- Knowledge base -->
+      <section id="kb" class="tab">
+        <h1>Knowledge base</h1>
+        <p class="muted">The agent grounds every factual answer in these articles.</p>
+        <form id="kb-form" class="card stack">
+          <input id="kb-title" placeholder="Title" />
+          <input id="kb-keywords" placeholder="Keywords (comma-separated, optional)" />
+          <textarea id="kb-body" placeholder="Body — the facts the agent may use" rows="4"></textarea>
+          <button>Add article</button>
+        </form>
+        <div id="kb-list"></div>
+      </section>
+
+      <!-- Agent config -->
+      <section id="agent" class="tab">
+        <h1>Agent configuration</h1>
+        <p class="muted">Define who your agent is and how it behaves. No flow-charts — plain language.</p>
+        <form id="settings-form" class="card stack">
+          <label>Persona</label>
+          <textarea id="s-persona" rows="2"></textarea>
+          <label>Goals</label>
+          <textarea id="s-goals" rows="3"></textarea>
+          <label>Guardrails</label>
+          <textarea id="s-guardrails" rows="3"></textarea>
+          <button>Save</button>
+        </form>
+      </section>
+
+      <!-- Broadcast -->
+      <section id="broadcast" class="tab">
+        <h1>Broadcast to a segment</h1>
+        <p class="muted">Message everyone the agent tagged. Tags are created automatically during conversations.</p>
+        <form id="bc-form" class="card stack">
+          <input id="bc-tag" placeholder="Tag, e.g. hot-lead" />
+          <textarea id="bc-text" placeholder="Message to send" rows="3"></textarea>
+          <button>Send broadcast</button>
+        </form>
+        <div id="bc-result" class="muted"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

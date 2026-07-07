@@ -1,0 +1,89 @@
+:root {
+  --bg: #0f1117;
+  --panel: #171a23;
+  --panel-2: #1e2230;
+  --border: #2a2f3d;
+  --text: #e6e8ee;
+  --muted: #9aa3b2;
+  --accent: #6d8bff;
+  --accent-2: #34d399;
+  --user: #2a3350;
+  --bot: #202433;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.topbar {
+  display: flex; align-items: center; gap: 20px;
+  padding: 12px 20px; background: var(--panel);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 18px; }
+nav#tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+nav#tabs button {
+  background: transparent; color: var(--muted); border: 1px solid transparent;
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+nav#tabs button:hover { color: var(--text); }
+nav#tabs button.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+.stats { margin-left: auto; display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.stats b { color: var(--accent-2); }
+
+main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+.tab { display: none; }
+.tab.active { display: block; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h3 { margin: 0 0 10px; font-size: 15px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-top: 14px;
+}
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.stack label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+input, textarea {
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 10px 12px; font: inherit; width: 100%; resize: vertical;
+}
+button {
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+  padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+
+.chat { display: flex; flex-direction: column; height: 460px; }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px; }
+.msg { max-width: 82%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; }
+.msg.user { align-self: flex-end; background: var(--user); }
+.msg.assistant { align-self: flex-start; background: var(--bot); }
+.msg .who { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.composer { display: flex; gap: 8px; margin-top: 10px; }
+.composer input { flex: 1; }
+
+.events { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.events li { background: var(--panel-2); border-left: 3px solid var(--accent-2); padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+
+.list ul { list-style: none; padding: 0; margin: 0; max-height: 460px; overflow-y: auto; }
+.list li { padding: 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.list li:hover { background: var(--panel-2); }
+.list li.sel { background: var(--panel-2); border-color: var(--border); }
+.list .name { font-weight: 600; }
+.list .sub { font-size: 12px; color: var(--muted); }
+
+.pill { display: inline-block; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 2px 8px; font-size: 11px; margin: 2px 4px 0 0; }
+.pill.warn { color: #fbbf24; border-color: #6b5b1a; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+th { color: var(--muted); font-weight: 600; }
+.kb-item { display: flex; justify-content: space-between; gap: 12px; }
+.kb-item .body { color: var(--muted); font-size: 13px; }
+.link { color: var(--accent); cursor: pointer; background: none; padding: 0; font-weight: 500; }
